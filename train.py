@@ -1,13 +1,39 @@
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from torchvision import datasets, transforms
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, TensorDataset
 import matplotlib.pyplot as plt
 import numpy as np
 from tqdm import tqdm
+import gzip
+import struct
+import urllib.request
+import os
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+
+def download_mnist(url, filename, data_dir='./data'):
+    os.makedirs(data_dir, exist_ok=True)
+    filepath = os.path.join(data_dir, filename)
+    if not os.path.exists(filepath):
+        print(f"Downloading {filename}...")
+        urllib.request.urlretrieve(url, filepath)
+    return filepath
+
+
+def load_mnist_images(filename):
+    with gzip.open(filename, 'rb') as f:
+        magic, num, rows, cols = struct.unpack('>IIII', f.read(16))
+        images = np.frombuffer(f.read(), dtype=np.uint8).reshape(num, rows, cols)
+    return images
+
+
+def load_mnist_labels(filename):
+    with gzip.open(filename, 'rb') as f:
+        magic, num = struct.unpack('>II', f.read(8))
+        labels = np.frombuffer(f.read(), dtype=np.uint8)
+    return labels
 
 
 class ConvBlock(nn.Module):
@@ -118,16 +144,30 @@ def plot_architecture():
 def main():
     print(f"Using device: {device}")
     
-    transform = transforms.Compose([
-        transforms.ToTensor(),
-        transforms.Normalize((0.1307,), (0.3081,))
-    ])
+    base_url = "http://yann.lecun.com/exdb/mnist/"
+    files = {
+        'train-images': 'train-images-idx3-ubyte.gz',
+        'train-labels': 'train-labels-idx1-ubyte.gz',
+        'test-images': 't10k-images-idx3-ubyte.gz',
+        'test-labels': 't10k-labels-idx1-ubyte.gz'
+    }
     
-    train_dataset = datasets.MNIST('./data', train=True, download=True, transform=transform)
-    test_dataset = datasets.MNIST('./data', train=False, download=True, transform=transform)
+    print("Loading MNIST dataset...")
+    train_imgs = load_mnist_images(download_mnist(base_url + files['train-images'], files['train-images']))
+    train_lbls = load_mnist_labels(download_mnist(base_url + files['train-labels'], files['train-labels']))
+    test_imgs = load_mnist_images(download_mnist(base_url + files['test-images'], files['test-images']))
+    test_lbls = load_mnist_labels(download_mnist(base_url + files['test-labels'], files['test-labels']))
     
-    train_loader = DataLoader(train_dataset, batch_size=64, shuffle=True, num_workers=2)
-    test_loader = DataLoader(test_dataset, batch_size=1000, shuffle=False, num_workers=2)
+    train_imgs = torch.tensor(train_imgs, dtype=torch.float32).unsqueeze(1) / 255.0
+    test_imgs = torch.tensor(test_imgs, dtype=torch.float32).unsqueeze(1) / 255.0
+    train_imgs = (train_imgs - 0.1307) / 0.3081
+    test_imgs = (test_imgs - 0.1307) / 0.3081
+    
+    train_dataset = TensorDataset(train_imgs, torch.tensor(train_lbls, dtype=torch.long))
+    test_dataset = TensorDataset(test_imgs, torch.tensor(test_lbls, dtype=torch.long))
+    
+    train_loader = DataLoader(train_dataset, batch_size=64, shuffle=True)
+    test_loader = DataLoader(test_dataset, batch_size=1000, shuffle=False)
     
     model = MNIST_CNN().to(device)
     criterion = nn.CrossEntropyLoss()
@@ -136,9 +176,7 @@ def main():
     
     plot_architecture()
     print("\nArchitecture saved to architecture.png")
-    print("\nModel Summary:")
-    print(f"Total parameters: {sum(p.numel() for p in model.parameters()):,}")
-    print(f"Trainable parameters: {sum(p.numel() for p in model.parameters() if p.requires_grad):,}\n")
+    print(f"\nTotal parameters: {sum(p.numel() for p in model.parameters()):,}\n")
     
     train_losses, test_losses = [], []
     train_accs, test_accs = [], []
