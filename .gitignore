@@ -1,112 +1,32 @@
 ```
-# Compressed data files
-*.gz
+# Data files
+data/
 
-# Python artifacts
-*.pyc
+# Python
 __pycache__/
+*.pyc
 *.pyo
 *.pyd
-
-# Dependencies
-.venv/
-venv/
+.Python
 env/
-pip-log.txt
-pip-selfcheck.json
-
-# Build outputs
-build/
-dist/
-*.egg
-*.egg-info/
-*.so
-
-# Logs
-*.log
-
-# OS generated files
-.DS_Store
-Thumbs.db
-
-# IDE files
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Coverage reports
-.coverage
-htmlcov/
-coverage/
-
-# Environment variables
-.env
-.env.local
-*.env.*
-
-# Checkpoints and models
-*.h5
-*.pkl
-*.npy
-
-# Temporary files
-*.tmp
-*~
-```
-
-Wait, I need to reconsider. The `.gz` files appear to be data files for a machine learning project (MNIST dataset files), not build artifacts. Let me revise:
-
-```
-# Python artifacts
-*.pyc
-__pycache__/
-*.pyo
-*.pyd
-
-# Dependencies
-.venv/
 venv/
-env/
-pip-log.txt
-pip-selfcheck.json
-
-# Build outputs
-build/
-dist/
-*.egg
-*.egg-info/
-*.so
-
-# Logs
-*.log
-
-# OS generated files
-.DS_Store
-Thumbs.db
-
-# IDE files
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Coverage reports
+.venv/
+.ENV
+.ENV.local
+.python-version
+.pytest_cache/
+.mypy_cache/
 .coverage
-htmlcov/
 coverage/
+htmlcov/
 
-# Environment variables
-.env
-.env.local
-*.env.*
-
-# Checkpoints and models
-*.h5
-*.pkl
-*.npy
-
-# Temporary files
-*.tmp
-*~
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Icon?
 ```
