@@ -18,7 +18,9 @@ def download_mnist(url, filename, data_dir='./data'):
     filepath = os.path.join(data_dir, filename)
     if not os.path.exists(filepath):
         print(f"Downloading {filename}...")
-        urllib.request.urlretrieve(url, filepath)
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(req) as response, open(filepath, 'wb') as out_file:
+            out_file.write(response.read())
     return filepath
 
 
@@ -144,7 +146,7 @@ def plot_architecture():
 def main():
     print(f"Using device: {device}")
     
-    base_url = "http://yann.lecun.com/exdb/mnist/"
+    base_url = "https://storage.googleapis.com/cvdf-datasets/mnist/"
     files = {
         'train-images': 'train-images-idx3-ubyte.gz',
         'train-labels': 'train-labels-idx1-ubyte.gz',
